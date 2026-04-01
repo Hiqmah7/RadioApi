@@ -1,0 +1,111 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-e5f6-7890-abcd-1234567890ef",
+    "name": "My API - Radio Stations",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"123456\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{"key": "Content-Type", "value": "application/json"}],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"123456\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": ["pm.environment.set(\"token\", pm.response.json().token);"],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stations - GET all",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{baseUrl}}/api/stations?page=1", "host": ["{{baseUrl}}"], "path": ["api","stations"], "query":[{"key":"page","value":"1"}]}
+      }
+    },
+    {
+      "name": "Stations - Search",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/stations?name=rock&country=Germany&tag=classic&limit=10&order=bitrate&reverse=true",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stations"],
+          "query": [
+            { "key": "name", "value": "rock" },
+            { "key": "country", "value": "Germany" },
+            { "key": "tag", "value": "classic" },
+            { "key": "limit", "value": "10" },
+            { "key": "order", "value": "bitrate" },
+            { "key": "reverse", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Stations - POST",
+      "request": {
+        "method": "POST",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Test Radio\",\n    \"url\": \"http://testradio.com/stream\",\n    \"country\": \"Germany\",\n    \"countrycode\": \"DE\",\n    \"state\": \"Berlin\",\n    \"language\": \"german\",\n    \"tags\": \"pop,rock\",\n    \"favicon\": \"\",\n    \"codec\": \"MP3\",\n    \"bitrate\": 128,\n    \"has_geo_info\": true,\n    \"geo_lat\": 52.52,\n    \"geo_long\": 13.40\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/stations", "host": ["{{baseUrl}}"], "path": ["api","stations"] }
+      }
+    },
+    {
+      "name": "Stations - PUT",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {"key": "Content-Type", "value": "application/json"},
+          {"key": "Authorization", "value": "Bearer {{token}}"}
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Updated Radio\",\n    \"tags\": \"pop,jazz\",\n    \"bitrate\": 192\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/api/stations/{{stationId}}", "host": ["{{baseUrl}}"], "path": ["api","stations","{{stationId}}"] }
+      }
+    },
+    {
+      "name": "Stations - DELETE",
+      "request": {
+        "method": "DELETE",
+        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
+        "url": { "raw": "{{baseUrl}}/api/stations/{{stationId}}", "host": ["{{baseUrl}}"], "path": ["api","stations","{{stationId}}"] }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "stationId", "value": "" }
+  ]
+}
