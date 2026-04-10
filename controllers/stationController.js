@@ -123,7 +123,14 @@ exports.getStations = async (req, res) => {
     const stations = await Station.find(query).sort(sort).skip(skip).limit(limitNum);
     const total = await Station.countDocuments(query);
 
-    const result = { page: pageNum, total, totalPages: Math.ceil(total / limitNum), data: stations };
+    const result = { 
+      success: true,
+      page: pageNum, 
+      limit: limitNum,
+      total, 
+      totalPages: Math.ceil(total / limitNum), 
+      data: stations 
+    };
 
     try {
       await redisClient.set(cacheKey, JSON.stringify(result), { EX: 60 });
@@ -133,40 +140,42 @@ exports.getStations = async (req, res) => {
 
     res.json(result);
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ success: false, message: "Server error", error: err.message });
   }
 };
 
 exports.createStation = async (req, res) => {
   const { error } = stationSchema.validate(req.body);
-  if (error) return res.status(400).json({ error: error.details[0].message });
+  if (error) return res.status(400).json({ success: false, message: "Validation failed", error: error.details[0].message });
 
   try {
     const station = new Station(req.body);
     await station.save();
     await clearCache();
-    res.json({ message: "Station created" });
+    res.json({ success: true, message: "Station created", data: station });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ success: false, message: "Server error", error: err.message });
   }
 };
 
 exports.updateStation = async (req, res) => {
   try {
-    await Station.findByIdAndUpdate(req.params.id, req.body);
+    const station = await Station.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    if (!station) return res.status(404).json({ success: false, message: "Station not found" });
     await clearCache();
-    res.json({ message: "Station updated" });
+    res.json({ success: true, message: "Station updated", data: station });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ success: false, message: "Server error", error: err.message });
   }
 };
 
 exports.deleteStation = async (req, res) => {
   try {
-    await Station.findByIdAndDelete(req.params.id);
+    const station = await Station.findByIdAndDelete(req.params.id);
+    if (!station) return res.status(404).json({ success: false, message: "Station not found" });
     await clearCache();
-    res.json({ message: "Station deleted" });
+    res.json({ success: true, message: "Station deleted" });
   } catch (err) {
-    res.status(500).json({ message: "Server error", error: err.message });
+    res.status(500).json({ success: false, message: "Server error", error: err.message });
   }
 };

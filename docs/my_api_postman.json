@@ -1,111 +1,327 @@
 {
   "info": {
     "_postman_id": "a1b2c3d4-e5f6-7890-abcd-1234567890ef",
-    "name": "My API - Radio Stations",
+    "name": "My API - Radio Stations (v1)",
+    "description": "API for managing radio stations with authentication, caching (Redis), pagination, search, GraphQL, and rate limiting",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
     {
-      "name": "Auth - Register",
-      "request": {
-        "method": "POST",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"123456\"\n}"
-        },
-        "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api","auth","register"] }
-      }
-    },
-    {
-      "name": "Auth - Login",
-      "request": {
-        "method": "POST",
-        "header": [{"key": "Content-Type", "value": "application/json"}],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"username\": \"admin\",\n    \"password\": \"123456\"\n}"
-        },
-        "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api","auth","login"] }
-      },
-      "event": [
+      "name": "Auth",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": ["pm.environment.set(\"token\", pm.response.json().token);"],
-            "type": "text/javascript"
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"username\": \"admin\",\n    \"email\": \"admin@test.com\",\n    \"password\": \"123456\",\n    \"role\": \"admin\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "register"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const response = pm.response.json();",
+                  "if (response.token) {",
+                  "    pm.collectionVariables.set(\"token\", response.token);",
+                  "    console.log(\"Token saved to collection variables.\");",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"email\": \"admin@test.com\",\n    \"password\": \"123456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "auth",
+                "login"
+              ]
+            }
           }
         }
       ]
     },
     {
-      "name": "Stations - GET all",
-      "request": {
-        "method": "GET",
-        "url": { "raw": "{{baseUrl}}/api/stations?page=1", "host": ["{{baseUrl}}"], "path": ["api","stations"], "query":[{"key":"page","value":"1"}]}
-      }
-    },
-    {
-      "name": "Stations - Search",
-      "request": {
-        "method": "GET",
-        "url": {
-          "raw": "{{baseUrl}}/api/stations?name=rock&country=Germany&tag=classic&limit=10&order=bitrate&reverse=true",
-          "host": ["{{baseUrl}}"],
-          "path": ["api", "stations"],
-          "query": [
-            { "key": "name", "value": "rock" },
-            { "key": "country", "value": "Germany" },
-            { "key": "tag", "value": "classic" },
-            { "key": "limit", "value": "10" },
-            { "key": "order", "value": "bitrate" },
-            { "key": "reverse", "value": "true" }
-          ]
+      "name": "Stations",
+      "item": [
+        {
+          "name": "GET all",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stations?page=1&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stations"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Search",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stations?name=rock&country=Germany&tag=classic&limit=10&order=bitrate&reverse=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stations"
+              ],
+              "query": [
+                {
+                  "key": "name",
+                  "value": "rock"
+                },
+                {
+                  "key": "country",
+                  "value": "Germany"
+                },
+                {
+                  "key": "tag",
+                  "value": "classic"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "order",
+                  "value": "bitrate"
+                },
+                {
+                  "key": "reverse",
+                  "value": "true"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST Create Station",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Test Radio\",\n    \"url\": \"http://testradio.com/stream\",\n    \"country\": \"Germany\",\n    \"countrycode\": \"DE\",\n    \"state\": \"Berlin\",\n    \"language\": \"german\",\n    \"tags\": \"pop,rock\",\n    \"favicon\": \"\",\n    \"codec\": \"MP3\",\n    \"bitrate\": 128,\n    \"has_geo_info\": true,\n    \"geo_lat\": 52.52,\n    \"geo_long\": 13.40\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stations"
+              ]
+            }
+          }
+        },
+        {
+          "name": "PUT Update Station",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"name\": \"Updated Radio\",\n    \"tags\": \"pop,jazz\",\n    \"bitrate\": 192\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stations/{{stationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stations",
+                "{{stationId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE Station",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/stations/{{stationId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "stations",
+                "{{stationId}}"
+              ]
+            }
+          }
         }
+      ]
+    },
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
       }
     },
     {
-      "name": "Stations - POST",
-      "request": {
-        "method": "POST",
-        "header": [
-          {"key": "Content-Type", "value": "application/json"},
-          {"key": "Authorization", "value": "Bearer {{token}}"}
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"name\": \"Test Radio\",\n    \"url\": \"http://testradio.com/stream\",\n    \"country\": \"Germany\",\n    \"countrycode\": \"DE\",\n    \"state\": \"Berlin\",\n    \"language\": \"german\",\n    \"tags\": \"pop,rock\",\n    \"favicon\": \"\",\n    \"codec\": \"MP3\",\n    \"bitrate\": 128,\n    \"has_geo_info\": true,\n    \"geo_lat\": 52.52,\n    \"geo_long\": 13.40\n}"
-        },
-        "url": { "raw": "{{baseUrl}}/api/stations", "host": ["{{baseUrl}}"], "path": ["api","stations"] }
-      }
-    },
-    {
-      "name": "Stations - PUT",
-      "request": {
-        "method": "PUT",
-        "header": [
-          {"key": "Content-Type", "value": "application/json"},
-          {"key": "Authorization", "value": "Bearer {{token}}"}
-        ],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n    \"name\": \"Updated Radio\",\n    \"tags\": \"pop,jazz\",\n    \"bitrate\": 192\n}"
-        },
-        "url": { "raw": "{{baseUrl}}/api/stations/{{stationId}}", "host": ["{{baseUrl}}"], "path": ["api","stations","{{stationId}}"] }
-      }
-    },
-    {
-      "name": "Stations - DELETE",
-      "request": {
-        "method": "DELETE",
-        "header": [{"key": "Authorization", "value": "Bearer {{token}}"}],
-        "url": { "raw": "{{baseUrl}}/api/stations/{{stationId}}", "host": ["{{baseUrl}}"], "path": ["api","stations","{{stationId}}"] }
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          ""
+        ]
       }
     }
   ],
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:5000" },
-    { "key": "token", "value": "" },
-    { "key": "stationId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://98.91.245.254:5000",
+      "type": "string"
+    },
+    {
+      "key": "token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "stationId",
+      "value": "",
+      "type": "string"
+    }
   ]
 }

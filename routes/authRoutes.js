@@ -4,7 +4,7 @@ const { register, login } = require("../controllers/authController");
 
 /**
  * @swagger
- * /api/auth/register:
+ * /api/v1/auth/register:
  *   post:
  *     summary: Register a new user
  *     tags: [Auth]
@@ -13,43 +13,25 @@ const { register, login } = require("../controllers/authController");
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - username
- *               - password
- *             properties:
- *               username:
- *                 type: string
- *                 example: admin
- *               password:
- *                 type: string
- *                 example: 123456
+ *             $ref: '#/components/schemas/RegisterInput'
  *     responses:
  *       200:
  *         description: User created successfully
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: User created
+ *               $ref: '#/components/schemas/SuccessResponse'
  *       400:
  *         description: Invalid input
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Username already exists
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 
 /**
  * @swagger
- * /api/auth/login:
+ * /api/v1/auth/login:
  *   post:
  *     summary: Login user and return JWT token
  *     tags: [Auth]
@@ -58,38 +40,20 @@ const { register, login } = require("../controllers/authController");
  *       content:
  *         application/json:
  *           schema:
- *             type: object
- *             required:
- *               - username
- *               - password
- *             properties:
- *               username:
- *                 type: string
- *                 example: admin
- *               password:
- *                 type: string
- *                 example: 123456
+ *             $ref: '#/components/schemas/LoginInput'
  *     responses:
  *       200:
  *         description: Successful login
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 token:
- *                   type: string
- *                   example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+ *               $ref: '#/components/schemas/AuthResponse'
  *       400:
  *         description: Invalid credentials
  *         content:
  *           application/json:
  *             schema:
- *               type: object
- *               properties:
- *                 message:
- *                   type: string
- *                   example: Invalid credentials
+ *               $ref: '#/components/schemas/ErrorResponse'
  */
 
 router.post("/register", register);
