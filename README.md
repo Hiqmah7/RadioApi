@@ -6,9 +6,13 @@ A comprehensive API for managing radio stations, built with Node.js, Express, Mo
 
 This API allows users to manage a database of radio stations with detailed information such as name, URL, country, language, tags, and geolocation data. It provides both REST and GraphQL endpoints for querying stations, with advanced filtering and pagination. Authentication is required for creating, updating, and deleting stations. Redis is used for caching to improve performance, and rate limiting is implemented for security.
 
-## Hosted API
 
-The API is hosted at: https://your-api-hosted-on-aws.com
+## Hosted API & Documentation
+
+- **API Base URL:** http://98.91.245.254:5000/api/docs/
+- **Swagger Documentation:** http://98.91.245.254:5000/api/docs
+- **Postman Collection:** https://web.postman.co/workspace/My-Workspace~716584a7-7c5e-42c5-8fb3-8c4261864978/collection/53861623-8db7a448-2ad9-4e9f-9833-9395ac731a43?action=share&source=copy-link&creator=53861623
+
 
 ## Installation
 
@@ -42,9 +46,10 @@ Once the server is running, you can access:
   - `PUT /api/stations/:id` - Update a station (requires auth)
   - `DELETE /api/stations/:id` - Delete a station (requires auth)
 
-### Postman Collection
 
-Import the Postman collection from `docs/my_api_postman.json` to test the API endpoints.
+### Postman Collection (Local)
+
+You can also import the Postman collection file from [`docs/my_api_postman.json`](docs/my_api_postman.json) to test the API endpoints locally in Postman.
 
 ### Technologies Used
 
